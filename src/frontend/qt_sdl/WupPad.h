@@ -20,45 +20,69 @@
 #define WUPPAD_H
 
 // The Wii U GamePad as the DS's touch screen, over Wi-Fi: the melonDS app on a GamePad running wup-homebrew
-// (github.com/ravensclawx/wup-homebrew) shows the bottom screen and sends back its controls and touches. It pairs
-// with this program alone ("MLDS": wupstream/wupstream.h, wupstream_open_app).
+// (github.com/ravensclawx/wup-homebrew) shows the bottom screen (or both) and plays the sound, and sends back its
+// controls, touches and microphone. It pairs with this program alone ("MLDS": wupstream/wupstream.h).
 //
-// A thread of its own looks for the GamePad, and once found streams to it: the emulator's thread hands over each
-// finished bottom screen (pushFrame) and reads the GamePad's buttons and touch (keyMask, touch) without waiting.
+// A thread of its own looks for the GamePad, and once found streams to it. The emulator's threads hand over what
+// they make (pushFrame, pushAudio) and read the GamePad's controls (keyMask, touch, homeHeld) without waiting.
 
 #include <atomic>
 #include <condition_variable>
+#include <functional>
 #include <mutex>
 #include <thread>
+#include <vector>
 
 #include "types.h"
 
 class WupPad
 {
 public:
+    enum Layout { Layout_Bottom = 0, Layout_Both = 1 };
+
     WupPad();
     ~WupPad();
 
-    void pushFrame(const void* bottom);         // the bottom screen: 256 x 192, 32 bits a pixel (B, G, R, x)
+    // settings (GamePad settings: Config "WupPad.*")
+    void setSound(bool on) { sound = on; }            // the DS's sound on the GamePad (and not the computer's)
+    void setMic(bool on) { micOn = on; }               // the GamePad's microphone as the DS's
+    void setLayout(int l) { layout = l; }
+
+    void pushFrame(const void* top, const void* bottom);   // the screens: 256 x 192, 32 bits a pixel (B, G, R, x)
+    void pushAudio(const melonDS::s16* lr, int frames, int rate);   // the DS's sound as the computer would play it
+    bool soundHere() const { return paired && sound; }  // the sound goes to the GamePad: the computer's stays quiet
+
+    void setMicWanted(bool want) { micWanted = want; }  // the game listens (Mic_Start / Mic_Stop)
+    void setMicSink(std::function<void(const melonDS::s16*, int)> f) { micSink = std::move(f); }   // 48 kHz mono
+    bool micHere() const { return paired && micOn; }
+    void rumble(bool on) { rumbleOn = on; }
+
     melonDS::u32 keyMask() const;               // the DS's keys as the GamePad holds them: a bit clear for each held
     bool touch(melonDS::u16& x, melonDS::u16& y) const;   // the stylus, in the DS's bottom screen: false if not touched
+    bool homeHeld() const { return home.load(); }
     bool connected() const { return paired.load(); }
-
-    static constexpr int Scale = 2;             // the bottom screen twice as big on the GamePad: 512 x 384, centred
-    static constexpr int OutX = (854 - 256 * Scale) / 2, OutY = (480 - 192 * Scale) / 2;
 
 private:
     void run();
+    void compose(std::vector<melonDS::u32>& canvas, const melonDS::u32* top, const melonDS::u32* bottom, int lay);
 
     std::thread worker;
-    std::atomic<bool> quit {false}, paired {false};
+    std::atomic<bool> quit {false}, paired {false}, home {false};
+    std::atomic<bool> sound {true}, micOn {true}, micWanted {false}, rumbleOn {false};
+    std::atomic<int> layout {Layout_Bottom};
     std::atomic<melonDS::u32> keys {0xFFF};
     std::atomic<melonDS::u32> stylus {0};       // bit 31: touched; x in bits 0-15, y in bits 16-30
+    std::function<void(const melonDS::s16*, int)> micSink;
 
     std::mutex frameLock;
     std::condition_variable frameReady;
-    melonDS::u32 frame[256 * 192];
+    melonDS::u32 frame[2][256 * 192];           // top, bottom
     bool fresh = false;
+
+    std::mutex audioLock;
+    std::vector<melonDS::s16> audio;            // stereo, 48 kHz, waiting for the stream
+    double audioPos = 0;                        // (resampling to 48 kHz: where the next output sample falls)
+    melonDS::s16 audioLast[2] = {0, 0};
 };
 
 #endif // WUPPAD_H

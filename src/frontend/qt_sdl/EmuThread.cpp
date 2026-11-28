@@ -330,7 +330,7 @@ void EmuThread::run()
                 // the bottom screen to the GamePad (the software renderer's: the OpenGL ones keep theirs on the GPU)
                 void* top = nullptr; void* bottom = nullptr;
                 if (emuInstance->nds->GPU.GetFramebuffers(&top, &bottom) && bottom)
-                    emuInstance->wupPad->pushFrame(bottom);
+                    emuInstance->wupPad->pushFrame(top, bottom);
             }
 
 #ifdef MELONCAP

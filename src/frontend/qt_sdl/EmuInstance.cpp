@@ -74,7 +74,11 @@ EmuInstance::EmuInstance(int inst) : deleting(false),
     consoleType = globalCfg.GetInt("Emu.ConsoleType");
 
     if (inst == 0)
+    {
         wupPad = std::make_unique<WupPad>();       // (the GamePad: looked for at once, in its own thread)
+        wupPad->setMicSink([this](const s16* data, int len) { wupMicInput(data, len); });
+        wupUpdateSettings();
+    }
 
     ndsSave = nullptr;
     cartType = -1;
@@ -2272,4 +2276,12 @@ void EmuInstance::animatedROMIcon(const u8 (&data)[8][512], const u16 (&palette)
         for (int j = 0; j < SEQ_DUR(sequence[i]); j++)
             animatedSequenceRef.push_back(i);
     }
+}
+
+void EmuInstance::wupUpdateSettings()
+{
+    if (!wupPad) return;
+    wupPad->setSound(globalCfg.GetBool("WupPad.Sound"));
+    wupPad->setMic(globalCfg.GetBool("WupPad.Mic"));
+    wupPad->setLayout(globalCfg.GetInt("WupPad.Layout"));
 }

@@ -11,6 +11,7 @@ set(SOURCES_QT_SDL
     EmuInstanceAudio.cpp
     EmuInstanceInput.cpp
     WupPad.cpp
+    WupPadSettingsDialog.cpp
     wupstream/wupstream.c
     EmuThread.cpp
     CheatImportDialog.cpp

@@ -167,6 +167,9 @@ public:
     void micStart();
     void micStop();
     int micReadInput(melonDS::s16* data, int maxlength);
+    void wupMicInput(const melonDS::s16* data, int len);   // the GamePad's microphone (48 kHz): WupPad
+    void wupUpdateSettings();                              // Config "WupPad.*" to the GamePad
+    bool wupConnected() const { return wupPad && wupPad->connected(); }
 
     QMutex renderLock;
 

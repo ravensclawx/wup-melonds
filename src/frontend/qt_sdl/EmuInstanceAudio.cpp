@@ -195,6 +195,13 @@ void EmuInstance::audioCallback(void* data, Uint8* stream, int len)
         for (int i = num_in; i < len_in; i++)
             ((u32*)stream)[i] = ((u32*)stream)[last];
     }
+
+    if (inst->wupPad && inst->wupPad->soundHere())
+    {
+        // the sound on the GamePad's speakers instead (as it would have played here: the device's rate)
+        inst->wupPad->pushAudio((s16*) stream, len, inst->audioFreq);
+        memset(stream, 0, len*sizeof(s16)*2);
+    }
 }
 
 
@@ -264,12 +271,26 @@ void EmuInstance::micStart()
 {
     micStarted = true;
     micOpen();
+    if (wupPad) wupPad->setMicWanted(true);
 }
 
 void EmuInstance::micStop()
 {
     micClose();
     micStarted = false;
+    if (wupPad) wupPad->setMicWanted(false);
+}
+
+void EmuInstance::wupMicInput(const s16* data, int len)
+{
+    // as an external microphone's (micCallback), at the GamePad's 48 kHz
+    if (len < 2) return;
+    SDL_LockMutex(micLock);
+    int freq = micFreq;
+    micFreq = 48000;
+    micResample((s16*) data, len);
+    micFreq = freq;
+    SDL_UnlockMutex(micLock);
 }
 
 void EmuInstance::micLoadWav(const std::string& name)
@@ -373,13 +394,17 @@ void EmuInstance::setupMicInputData()
 
 int EmuInstance::micReadInput(s16* data, int maxlength)
 {
-    int type = micInputType;
+    // the GamePad's microphone, while it is there: as an external one (wupMicInput fills micExtBuffer)
+    bool padMic = wupPad && wupPad->micHere();
+    int type = padMic ? (int) micInputType_External : micInputType;
+    s16* buffer = padMic ? micExtBuffer : micBuffer;
+    int bufferLength = padMic ? (int)(sizeof(micExtBuffer) / sizeof(s16)) : (int) micBufferLength;
     if ((type == micInputType_External) && (micExtBufferCount == 0))
         return 0;
 
     bool cmd = hotkeyDown(HK_Mic);
 
-    if ((!micBuffer) ||
+    if ((!buffer) ||
         ((type != micInputType_External) && (!cmd)))
     {
         type = micInputType_Silence;
@@ -399,8 +424,8 @@ int EmuInstance::micReadInput(s16* data, int maxlength)
     while (readlength < maxlength)
     {
         int thislen = maxlength - readlength;
-        if ((micBufferReadPos + thislen) > micBufferLength)
-            thislen = micBufferLength - micBufferReadPos;
+        if ((micBufferReadPos + thislen) > bufferLength)
+            thislen = bufferLength - micBufferReadPos;
 
         if (type == micInputType_External)
         {
@@ -413,11 +438,11 @@ int EmuInstance::micReadInput(s16* data, int maxlength)
         if (!thislen)
             break;
 
-        memcpy(data, &micBuffer[micBufferReadPos], thislen * sizeof(s16));
+        memcpy(data, &buffer[micBufferReadPos], thislen * sizeof(s16));
         data += thislen;
         micBufferReadPos += thislen;
-        if (micBufferReadPos >= micBufferLength)
-            micBufferReadPos -= micBufferLength;
+        if (micBufferReadPos >= bufferLength)
+            micBufferReadPos -= bufferLength;
 
         readlength += thislen;
     }

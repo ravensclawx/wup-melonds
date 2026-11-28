@@ -137,6 +137,8 @@ void EmuInstance::inputLoadConfig()
 
 void EmuInstance::inputRumbleStart(melonDS::u32 len_ms)
 {
+    if (wupPad) wupPad->rumble(true);
+
     SDL_LockMutex(joyMutex.get());
 
     if (controller && hasRumble && !isRumbling)
@@ -150,6 +152,8 @@ void EmuInstance::inputRumbleStart(melonDS::u32 len_ms)
 
 void EmuInstance::inputRumbleStop()
 {
+    if (wupPad) wupPad->rumble(false);
+
     SDL_LockMutex(joyMutex.get());
 
     if (controller && hasRumble && isRumbling)
@@ -454,6 +458,8 @@ void EmuInstance::inputProcess()
     }
 
     hotkeyMask = keyHotkeyMask | joyHotkeyMask;
+    if (wupPad && wupPad->homeHeld())
+        hotkeyMask |= (1 << HK_Pause);          // (the GamePad's Home: pause and resume)
     hotkeyPress = hotkeyMask & ~lastHotkeyMask;
     hotkeyRelease = lastHotkeyMask & ~hotkeyMask;
     lastHotkeyMask = hotkeyMask;
