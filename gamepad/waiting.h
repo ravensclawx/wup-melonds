@@ -67,7 +67,7 @@ static void mds_text(px_t *scr, int cx, int y, const char *s, int scale, int *in
 static void app_draw_waiting(int wifi) {
     px_t *scr = wup_screen();
     gfx_fill(0, 0, GFX_W, GFX_H, RGB(0, 0, 0));
-    /* the logo and the two lines under it, centred together (melonDS-wup's splash on the GamePad is laid out the same:
+    /* the logo and the two lines under it, centred together (wup-melonds's splash on the GamePad is laid out the same:
        WupPad.cpp) */
     const int gap = 28, line = 14 * 2;
     int top = (GFX_H - (MELON_LOGO_SIZE + gap + 2 * line + 4)) / 2, lx = (GFX_W - MELON_LOGO_SIZE) / 2;

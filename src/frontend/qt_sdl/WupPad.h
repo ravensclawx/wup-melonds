@@ -1,5 +1,5 @@
 /*
-    Copyright 2026 ravensclawx (melonDS-wup)
+    Copyright 2026 ravensclawx (wup-melonds)
 
     This file is part of melonDS.
 

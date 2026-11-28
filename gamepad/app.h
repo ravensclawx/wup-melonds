@@ -1,4 +1,4 @@
-/* melonDS's GamePad app: its tag (it pairs with melonDS-wup alone) and its words (main.c) */
+/* melonDS's GamePad app: its tag (it pairs with wup-melonds alone) and its words (main.c) */
 #define STREAM_TAG  "MLDS"
 #define STREAM_APP  "melonDS"
 #define STREAM_WAIT "Waiting for melonDS"

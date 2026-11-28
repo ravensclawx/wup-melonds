@@ -1,4 +1,4 @@
-# melonDS-wup: vcpkg's x264 port as it is (vcpkg at melonDS's baseline), with the Wii U GamePad decoder's patch
+# wup-melonds: vcpkg's x264 port as it is (vcpkg at melonDS's baseline), with the Wii U GamePad decoder's patch
 # (gamepad-drh-mode.patch, from wupstream): the GamePad's hardware H.264 decoder takes only what it makes.
 # The latest ref in branch stable
 set(ref b35605ace3ddf7c1a5d67a2eb553f034aef41d55)
@@ -26,7 +26,7 @@ vcpkg_from_gitlab(
         parallel-install.patch
         allow-clang-cl.patch
         configure.patch
-        gamepad-drh-mode.patch      # melonDS-wup: the Wii U GamePad's decoder (its b_drh_mode)
+        gamepad-drh-mode.patch      # wup-melonds: the Wii U GamePad's decoder (its b_drh_mode)
 )
 
 function(add_cross_prefix)

@@ -6,8 +6,8 @@
  *   pad -> broadcast:50001  'B' 2 0 0, then the app's tag (4 bytes)   every second while no computer is connected
  *   PC  -> pad   'H' 2 flags(1 = the microphone, 2 = the camera) light, then the tag  hello / keepalive (every 250 ms);
  *                light: the backlight 1..6 (0 = leave it), bit 6 = off, bit 7 = keep it
- *   The tag pairs a GamePad app with its own computer program: the melonDS app ("MLDS") streams only from melonDS-wup,
- *   and melonDS-wup connects only to it. WUP Stream itself is "WUPS", and takes version 1 too (no tag: 'B' 1 0 0,
+ *   The tag pairs a GamePad app with its own computer program: the melonDS app ("MLDS") streams only from wup-melonds,
+ *   and wup-melonds connects only to it. WUP Stream itself is "WUPS", and takes version 1 too (no tag: 'B' 1 0 0,
  *   'H' 1 flags light).
  *                'V' flags(1 = keyframe) 0 0, u32 frame, u32 offset, u32 total, then <= 1400 bytes
  *                'A' 0 0 0, u32 seq, then 48 kHz 16-bit stereo PCM (a multiple of 16 bytes)
