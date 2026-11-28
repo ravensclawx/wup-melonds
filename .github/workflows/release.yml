@@ -1,0 +1,58 @@
+name: Release
+
+# A version tag (v1.1-wup1) builds melonDS-wup for macOS, Windows and Linux and publishes them as a release:
+# the files people download.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    uses: ./.github/workflows/build-macos.yml
+  windows:
+    uses: ./.github/workflows/build-windows.yml
+  linux:
+    uses: ./.github/workflows/build-ubuntu.yml
+
+  release:
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v6
+      - name: Download the builds
+        uses: actions/download-artifact@v8
+        with:
+          path: builds
+      - name: Name them for people
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          find builds -type f | sort
+          V="${GITHUB_REF_NAME}"
+          # macOS: the universal app (Apple silicon and Intel)
+          mac=$(find builds -name 'macOS-universal*.zip' | head -1)
+          [ -n "$mac" ] && cp "$mac" "dist/melonDS-wup-${V}-macOS.zip"
+          # Windows: one program, zipped
+          for a in x86_64 arm64; do
+            exe=$(find builds -path "*melonDS-windows-${a}*" -name 'melonDS.exe' | head -1)
+            if [ -n "$exe" ]; then (cd "$(dirname "$exe")" && zip -q "$GITHUB_WORKSPACE/dist/melonDS-wup-${V}-Windows-${a}.zip" melonDS.exe); fi
+          done
+          # Linux: the AppImages
+          for a in x86_64 aarch64; do
+            img=$(find builds -path "*melonDS-appimage-${a}*" -name '*.AppImage' | head -1)
+            [ -n "$img" ] && cp "$img" "dist/melonDS-wup-${V}-Linux-${a}.AppImage"
+          done
+          ls -la dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "melonDS-wup ${GITHUB_REF_NAME#v}" \
+            --notes-file .github/release-notes.md

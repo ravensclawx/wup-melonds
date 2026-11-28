@@ -1,6 +1,7 @@
 name: Ubuntu
 
 on:
+  workflow_call:              # (release.yml: a release's builds)
   push:
     branches:
       - master
@@ -37,6 +38,15 @@ jobs:
         sudo apt update
         sudo apt install --allow-downgrades cmake ninja-build extra-cmake-modules libpcap0.8-dev libsdl2-dev libenet-dev \
           qt6-{base,base-private,multimedia}-dev qt6-wayland libqt6svg6-dev libarchive-dev libzstd-dev libfuse2 libfaad-dev
+    - name: Build x264 with the GamePad decoder's patch
+      run: |
+        sudo apt install -y nasm
+        git init -q x264 && cd x264
+        git fetch -q --depth 1 https://code.videolan.org/videolan/x264.git b35605ace3ddf7c1a5d67a2eb553f034aef41d55
+        git checkout -q FETCH_HEAD
+        git apply ../cmake/overlay-ports/x264/gamepad-drh-mode.patch
+        ./configure --prefix=/usr/local --enable-static --disable-cli --disable-opencl --enable-pic --bit-depth=8
+        make -j$(nproc) && sudo make install
     - name: Configure
       run: cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DMELONDS_EMBED_BUILD_INFO=ON
     - name: Build

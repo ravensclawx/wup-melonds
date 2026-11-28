@@ -1,6 +1,7 @@
 name: Windows
 
 on:
+  workflow_call:              # (release.yml: a release's builds)
   push:
     branches:
       - master

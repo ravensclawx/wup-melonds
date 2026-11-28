@@ -1,3 +1,25 @@
+# melonDS-wup
+
+**melonDS with the Wii U GamePad as the DS's touch screen.** Touching is good. Again.
+
+The DS's bottom screen goes to a Wii U GamePad running [wup-homebrew](https://github.com/ravensclawx/wup-homebrew),
+over Wi-Fi: touch it with your finger or the stylus, play with its buttons, hear the sound on its speakers and talk
+into its microphone. Its Home button pauses. No Wii U needed.
+
+- **Download:** [Releases](https://github.com/ravensclawx/melonDS-wup/releases): macOS, Windows, Linux.
+- **On the GamePad:** get **melonDS** from the Homebrew Menu's App Store (+) and open it. The two find each other on
+  the network by themselves, and pair only with each other.
+- **Settings:** Config › GamePad settings: the sound and the microphone on the GamePad, the bottom screen alone
+  (twice its size) or both screens side by side.
+
+How it is made: `src/frontend/qt_sdl/WupPad.cpp` (the GamePad's side of melonDS), `src/frontend/qt_sdl/wupstream`
+(the stream: H.264 for the GamePad's decoder with x264, from `cmake/overlay-ports/x264`), `gamepad/` (the GamePad
+app). This is a fork of melonDS, not made by the melonDS team: bugs with the GamePad belong here.
+
+The software renderer only, for now (the OpenGL ones keep the screens on the GPU).
+
+---
+
 <p align="center"><img src="https://raw.githubusercontent.com/melonDS-emu/melonDS/master/res/icon/melon_128x128.png"></p>
 <h2 align="center"><b>melonDS</b></h2>
 <p align="center">
