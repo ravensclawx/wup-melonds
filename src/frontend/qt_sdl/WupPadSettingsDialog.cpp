@@ -61,7 +61,9 @@ WupPadSettingsDialog::WupPadSettingsDialog(QWidget* parent, EmuInstance* inst)
     layout = new QComboBox(this);
     layout->addItem("The bottom screen");
     layout->addItem("Both screens, side by side");
-    layout->setCurrentIndex(cfg.GetInt("WupPad.Layout") == 1 ? 1 : 0);
+    layout->addItem("The bottom screen, filling the GamePad");
+    int lay = cfg.GetInt("WupPad.Layout");
+    layout->setCurrentIndex(lay >= 0 && lay <= 2 ? lay : 0);
 
     auto* form = new QFormLayout();
     form->addRow("Show:", layout);

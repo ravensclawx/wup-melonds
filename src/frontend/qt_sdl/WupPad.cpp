@@ -49,11 +49,13 @@ u32 dsKeys(const wupstream_input_t& in)
     return ~held & 0xFFF;
 }
 
-// where the bottom screen is on the GamePad, and how big: twice (alone), or one and a half (beside the top one)
+// where the bottom screen is on the GamePad, and how big: twice (alone), two and a half (alone, filling the
+// GamePad's height: 640 x 480, its shape kept), or one and a half (beside the top one)
 struct Place { int x, y, num, den; };
 Place bottomPlace(int layout)
 {
     if (layout == WupPad::Layout_Both) return {(854 - 2 * 384) / 2 + 384, (480 - 288) / 2, 3, 2};
+    if (layout == WupPad::Layout_Fill) return {(854 - 640) / 2, 0, 5, 2};
     return {(854 - 512) / 2, (480 - 384) / 2, 2, 1};
 }
 
@@ -84,6 +86,34 @@ void put2x(u32* canvas, const u32* src, int ox, int oy)
         for (int x = 0; x < 256; x++)
             row[x * 2] = row[x * 2 + 1] = s[x];
         memcpy(row + WUPSTREAM_W, row, 512 * sizeof(u32));
+    }
+}
+
+// a 256 x 192 screen at two and a half times its size (640 x 480): every two pixels become five, the middle one
+// their average; the same down the rows
+void put2_5x(u32* canvas, const u32* src, int ox, int oy)
+{
+    u32 line[2][640];
+    for (int y = 0; y < 192; y += 2)
+    {
+        for (int r = 0; r < 2; r++)
+        {
+            const u32* s = &src[(y + r) * 256];
+            u32* d = line[r];
+            for (int x = 0; x < 256; x += 2)
+            {
+                u32 a = s[x], b = s[x + 1];
+                d[0] = d[1] = a; d[2] = mix(a, b); d[3] = d[4] = b;
+                d += 5;
+            }
+        }
+        u32* out = &canvas[(oy + (y / 2) * 5) * WUPSTREAM_W + ox];
+        memcpy(out, line[0], sizeof line[0]);
+        memcpy(out + WUPSTREAM_W, line[0], sizeof line[0]);
+        for (int x = 0; x < 640; x++)
+            out[2 * WUPSTREAM_W + x] = mix(line[0][x], line[1][x]);
+        memcpy(out + 3 * WUPSTREAM_W, line[1], sizeof line[1]);
+        memcpy(out + 4 * WUPSTREAM_W, line[1], sizeof line[1]);
     }
 }
 
@@ -185,6 +215,11 @@ void WupPad::compose(std::vector<u32>& canvas, const u32* top, const u32* bottom
         Place b = bottomPlace(lay);
         put1_5x(canvas.data(), top, b.x - 384, b.y);
         put1_5x(canvas.data(), bottom, b.x, b.y);
+    }
+    else if (lay == Layout_Fill)
+    {
+        Place b = bottomPlace(lay);
+        put2_5x(canvas.data(), bottom, b.x, b.y);
     }
     else
     {

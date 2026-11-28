@@ -38,7 +38,7 @@
 class WupPad
 {
 public:
-    enum Layout { Layout_Bottom = 0, Layout_Both = 1 };
+    enum Layout { Layout_Bottom = 0, Layout_Both = 1, Layout_Fill = 2 };
 
     WupPad();
     ~WupPad();
