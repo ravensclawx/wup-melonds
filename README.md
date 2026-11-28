@@ -4,7 +4,7 @@
 
 The DS's bottom screen goes to a Wii U GamePad running [wup-homebrew](https://github.com/ravensclawx/wup-homebrew),
 over Wi-Fi: touch it with your finger or the stylus, play with its buttons, hear the sound on its speakers and talk
-into its microphone. Its Home button pauses. No Wii U needed.
+into its microphone. Home goes back to the Homebrew Menu. No Wii U needed.
 
 - **Download:** [Releases](https://github.com/ravensclawx/wup-melonds/releases): macOS, Windows, Linux.
 - **On the GamePad:** get **melonDS** from the Homebrew Menu's App Store (+) and open it. The two find each other on
