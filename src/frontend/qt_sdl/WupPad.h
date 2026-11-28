@@ -77,7 +77,7 @@ private:
     std::atomic<bool> micOn {true}, micWanted {false}, rumbleOn {false}, gameActive {false};
     std::atomic<int> soundOut {Sound_GamePad};
     std::atomic<int> layout {Layout_BottomOnly};
-    std::atomic<bool> integer {true}, filter {true};
+    std::atomic<bool> integer {false}, filter {false};   // (the default: as large as fits, sharp)
     std::atomic<melonDS::u32> keys {0xFFF};
     std::atomic<melonDS::u32> stylus {0};       // bit 31: touched; x in bits 0-15, y in bits 16-30
     std::function<void(const melonDS::s16*, int)> micSink;
