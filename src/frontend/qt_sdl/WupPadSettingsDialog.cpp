@@ -42,7 +42,11 @@ WupPadSettingsDialog::WupPadSettingsDialog(QWidget* parent, EmuInstance* inst)
     ui->cbIntegerScaling->setChecked(cfg.GetBool("WupPad.IntegerScaling"));
     ui->cbScreenFiltering->setChecked(cfg.GetBool("WupPad.Filter"));
     ui->cbScreenFiltering->setEnabled(!ui->cbIntegerScaling->isChecked());
-    ui->cbSound->setChecked(cfg.GetBool("WupPad.Sound"));
+    ui->cbSoundOutput->addItem("GamePad");
+    ui->cbSoundOutput->addItem("Computer");
+    ui->cbSoundOutput->addItem("Both");
+    int out = cfg.GetInt("WupPad.SoundOutput");
+    ui->cbSoundOutput->setCurrentIndex(out >= 0 && out <= 2 ? out : 0);
     ui->cbMic->setChecked(cfg.GetBool("WupPad.Mic"));
 
     poll = new QTimer(this);
@@ -74,7 +78,7 @@ void WupPadSettingsDialog::done(int r)
         cfg.SetInt("WupPad.Layout", ui->cbScreenLayout->currentIndex());
         cfg.SetBool("WupPad.IntegerScaling", ui->cbIntegerScaling->isChecked());
         cfg.SetBool("WupPad.Filter", ui->cbScreenFiltering->isChecked());
-        cfg.SetBool("WupPad.Sound", ui->cbSound->isChecked());
+        cfg.SetInt("WupPad.SoundOutput", ui->cbSoundOutput->currentIndex());
         cfg.SetBool("WupPad.Mic", ui->cbMic->isChecked());
         Config::Save();
         emuInstance->wupUpdateSettings();

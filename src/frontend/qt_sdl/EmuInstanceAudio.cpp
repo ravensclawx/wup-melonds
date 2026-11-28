@@ -198,9 +198,11 @@ void EmuInstance::audioCallback(void* data, Uint8* stream, int len)
 
     if (inst->wupPad && inst->wupPad->soundHere())
     {
-        // the sound on the GamePad's speakers instead (as it would have played here: the device's rate)
+        // the sound on the GamePad's speakers (as it would have played here: the device's rate), and on the
+        // computer's too or not (GamePad settings: Sound output)
         inst->wupPad->pushAudio((s16*) stream, len, inst->audioFreq);
-        memset(stream, 0, len*sizeof(s16)*2);
+        if (inst->wupPad->soundOnlyHere())
+            memset(stream, 0, len*sizeof(s16)*2);
     }
 }
 

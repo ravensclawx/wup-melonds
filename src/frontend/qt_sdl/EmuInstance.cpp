@@ -2281,7 +2281,7 @@ void EmuInstance::animatedROMIcon(const u8 (&data)[8][512], const u16 (&palette)
 void EmuInstance::wupUpdateSettings()
 {
     if (!wupPad) return;
-    wupPad->setSound(globalCfg.GetBool("WupPad.Sound"));
+    wupPad->setSoundOutput(globalCfg.GetInt("WupPad.SoundOutput"));
     wupPad->setMic(globalCfg.GetBool("WupPad.Mic"));
     wupPad->setLayout(globalCfg.GetInt("WupPad.Layout"));
     wupPad->setIntegerScaling(globalCfg.GetBool("WupPad.IntegerScaling"));

@@ -95,7 +95,6 @@ RangeList IntRanges =
 
 DefaultList<bool> DefaultBools =
 {
-    {"WupPad.Sound", true},
     {"WupPad.Mic", true},
     {"WupPad.IntegerScaling", true},
     {"WupPad.Filter", true},

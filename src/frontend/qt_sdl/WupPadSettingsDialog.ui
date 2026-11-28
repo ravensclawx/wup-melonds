@@ -81,14 +81,18 @@
      <property name="title">
       <string>Audio output</string>
      </property>
-     <layout class="QVBoxLayout" name="verticalLayout_2">
-      <item>
-       <widget class="QCheckBox" name="cbSound">
-        <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Plays the sound on the GamePad's speakers while it is connected, instead of on this computer.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-        </property>
+     <layout class="QGridLayout" name="gridLayout_2">
+      <item row="0" column="0">
+       <widget class="QLabel" name="label_2">
         <property name="text">
-         <string>Play sound on the GamePad</string>
+         <string>Sound output:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cbSoundOutput">
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Where the sound plays while the GamePad is connected: on its speakers, on this computer, or on both. When it is not connected, the sound plays on this computer.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
        </widget>
       </item>
@@ -130,7 +134,7 @@
   <tabstop>cbScreenLayout</tabstop>
   <tabstop>cbIntegerScaling</tabstop>
   <tabstop>cbScreenFiltering</tabstop>
-  <tabstop>cbSound</tabstop>
+  <tabstop>cbSoundOutput</tabstop>
   <tabstop>cbMic</tabstop>
  </tabstops>
  <resources/>

@@ -44,7 +44,8 @@ public:
     ~WupPad();
 
     // settings (GamePad settings: Config "WupPad.*")
-    void setSound(bool on) { sound = on; }            // the DS's sound on the GamePad (and not the computer's)
+    enum SoundOutput { Sound_GamePad = 0, Sound_Computer = 1, Sound_Both = 2 };
+    void setSoundOutput(int s) { soundOut = (s >= Sound_GamePad && s <= Sound_Both) ? s : Sound_GamePad; }
     void setMic(bool on) { micOn = on; }               // the GamePad's microphone as the DS's
     void setLayout(int l) { layout = l == Layout_Horizontal ? l : Layout_BottomOnly; }
     void setIntegerScaling(bool on) { integer = on; }  // whole multiples only (sharp, even pixels)
@@ -52,7 +53,8 @@ public:
 
     void pushFrame(const void* top, const void* bottom);   // the screens: 256 x 192, 32 bits a pixel (B, G, R, x)
     void pushAudio(const melonDS::s16* lr, int frames, int rate);   // the DS's sound as the computer would play it
-    bool soundHere() const { return paired && sound; }  // the sound goes to the GamePad: the computer's stays quiet
+    bool soundHere() const { return paired && soundOut != Sound_Computer; }   // the sound goes to the GamePad
+    bool soundOnlyHere() const { return paired && soundOut == Sound_GamePad; } // ... and the computer stays quiet
 
     void setMicWanted(bool want) { micWanted = want; }  // the game listens (Mic_Start / Mic_Stop)
     void setMicSink(std::function<void(const melonDS::s16*, int)> f) { micSink = std::move(f); }   // 48 kHz mono
@@ -70,7 +72,8 @@ private:
 
     std::thread worker;
     std::atomic<bool> quit {false}, paired {false}, home {false};
-    std::atomic<bool> sound {true}, micOn {true}, micWanted {false}, rumbleOn {false};
+    std::atomic<bool> micOn {true}, micWanted {false}, rumbleOn {false};
+    std::atomic<int> soundOut {Sound_GamePad};
     std::atomic<int> layout {Layout_BottomOnly};
     std::atomic<bool> integer {true}, filter {true};
     std::atomic<melonDS::u32> keys {0xFFF};
