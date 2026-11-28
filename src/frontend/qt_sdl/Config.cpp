@@ -97,6 +97,8 @@ DefaultList<bool> DefaultBools =
 {
     {"WupPad.Sound", true},
     {"WupPad.Mic", true},
+    {"WupPad.IntegerScaling", true},
+    {"WupPad.Filter", true},
     {"Screen.Filter", true},
     {"3D.Soft.Threaded", true},
     {"3D.GL.HiresCoordinates", true},

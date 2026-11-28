@@ -16,6 +16,8 @@
     with melonDS. If not, see http://www.gnu.org/licenses/.
 */
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 
 #include "WupPad.h"
@@ -49,96 +51,74 @@ u32 dsKeys(const wupstream_input_t& in)
     return ~held & 0xFFF;
 }
 
-// where the bottom screen is on the GamePad, and how big: twice (alone), two and a half (alone, filling the
-// GamePad's height: 640 x 480, its shape kept), or one and a half (beside the top one)
-struct Place { int x, y, num, den; };
-Place bottomPlace(int layout)
+// where the screens are on the GamePad: the bottom one alone (Bottom only), or both side by side (Horizontal: the
+// top one on the left), each as large as fits, or (integer scaling) the largest whole multiple of its size
+struct Rect { int x, y, w, h; };
+void placeScreens(int layout, bool integer, Rect& top, Rect& bottom)
 {
-    if (layout == WupPad::Layout_Both) return {(854 - 2 * 384) / 2 + 384, (480 - 288) / 2, 3, 2};
-    if (layout == WupPad::Layout_Fill) return {(854 - 640) / 2, 0, 5, 2};
-    return {(854 - 512) / 2, (480 - 384) / 2, 2, 1};
+    bool both = layout == WupPad::Layout_Horizontal;
+    double s = std::min((both ? WUPSTREAM_W / 2.0 : WUPSTREAM_W) / 256.0, WUPSTREAM_H / 192.0);
+    if (integer) s = std::max(1.0, std::floor(s));
+    int w = (int)(256 * s + 0.5), h = (int)(192 * s + 0.5);
+    int x = (WUPSTREAM_W - (both ? 2 * w : w)) / 2, y = (WUPSTREAM_H - h) / 2;
+    top = {x, y, w, h};
+    bottom = {both ? x + w : x, y, w, h};
 }
 
 // a touch on the GamePad, in the bottom screen's pixels; false: outside it (a touch elsewhere is not the stylus)
-bool dsTouch(const wupstream_input_t& in, int layout, u16& x, u16& y)
+bool dsTouch(const wupstream_input_t& in, const Rect& r, u16& x, u16& y)
 {
     if (!in.touched) return false;
-    Place p = bottomPlace(layout);
-    int px = (in.tx - p.x) * p.den, py = (in.ty - p.y) * p.den;
-    if (px < 0 || py < 0 || px >= 256 * p.num || py >= 192 * p.num) return false;
-    x = (u16)(px / p.num);
-    y = (u16)(py / p.num);
+    int px = in.tx - r.x, py = in.ty - r.y;
+    if (px < 0 || py < 0 || px >= r.w || py >= r.h) return false;
+    x = (u16)(px * 256 / r.w);
+    y = (u16)(py * 192 / r.h);
     return true;
 }
 
-inline u32 mix(u32 a, u32 b)                    // (the average of two pixels, each channel)
+inline u32 lerp(u32 a, u32 b, u32 w)            // (between two pixels, w of 256 towards b, each channel)
 {
-    return ((a & 0xFEFEFEFEu) >> 1) + ((b & 0xFEFEFEFEu) >> 1) + (a & b & 0x01010101u);
+    u32 rb = (((a & 0xFF00FFu) * (256 - w) + (b & 0xFF00FFu) * w) >> 8) & 0xFF00FFu;
+    u32 g  = (((a & 0x00FF00u) * (256 - w) + (b & 0x00FF00u) * w) >> 8) & 0x00FF00u;
+    return 0xFF000000u | rb | g;
 }
 
-// a 256 x 192 screen at twice its size
-void put2x(u32* canvas, const u32* src, int ox, int oy)
+// a 256 x 192 screen into r on the GamePad: each pixel the nearest one of the screen's (sharp), or (filtered)
+// between the four nearest. Each source column and row worked out once per frame
+void scaleScreen(u32* canvas, const u32* src, const Rect& r, bool smooth)
 {
-    for (int y = 0; y < 192; y++)
+    static thread_local std::vector<int> sx, sy;
+    static thread_local std::vector<u32> wx, wy;
+    sx.resize(r.w); wx.resize(r.w); sy.resize(r.h); wy.resize(r.h);
+    auto axis = [smooth](int n, int size, std::vector<int>& at, std::vector<u32>& wt)
     {
-        u32* row = &canvas[(oy + y * 2) * WUPSTREAM_W + ox];
-        const u32* s = &src[y * 256];
-        for (int x = 0; x < 256; x++)
-            row[x * 2] = row[x * 2 + 1] = s[x];
-        memcpy(row + WUPSTREAM_W, row, 512 * sizeof(u32));
-    }
-}
-
-// a 256 x 192 screen at two and a half times its size (640 x 480): every two pixels become five, the middle one
-// their average; the same down the rows
-void put2_5x(u32* canvas, const u32* src, int ox, int oy)
-{
-    u32 line[2][640];
-    for (int y = 0; y < 192; y += 2)
-    {
-        for (int r = 0; r < 2; r++)
+        for (int i = 0; i < n; i++)
         {
-            const u32* s = &src[(y + r) * 256];
-            u32* d = line[r];
-            for (int x = 0; x < 256; x += 2)
-            {
-                u32 a = s[x], b = s[x + 1];
-                d[0] = d[1] = a; d[2] = mix(a, b); d[3] = d[4] = b;
-                d += 5;
-            }
+            if (!smooth) { at[i] = i * size / n; wt[i] = 0; continue; }
+            int f = (int)(((i + 0.5) * size / n - 0.5) * 256);   // (the pixel centres, 8 bits of fraction)
+            if (f < 0) f = 0;
+            if (f > (size - 1) * 256) f = (size - 1) * 256;
+            at[i] = f >> 8; wt[i] = (u32)(f & 255);
         }
-        u32* out = &canvas[(oy + (y / 2) * 5) * WUPSTREAM_W + ox];
-        memcpy(out, line[0], sizeof line[0]);
-        memcpy(out + WUPSTREAM_W, line[0], sizeof line[0]);
-        for (int x = 0; x < 640; x++)
-            out[2 * WUPSTREAM_W + x] = mix(line[0][x], line[1][x]);
-        memcpy(out + 3 * WUPSTREAM_W, line[1], sizeof line[1]);
-        memcpy(out + 4 * WUPSTREAM_W, line[1], sizeof line[1]);
-    }
-}
-
-// a 256 x 192 screen at one and a half times its size (384 x 288): every two pixels become three, the middle one
-// their average; the same down the rows
-void put1_5x(u32* canvas, const u32* src, int ox, int oy)
-{
-    u32 line[2][384];
-    for (int y = 0; y < 192; y += 2)
+    };
+    axis(r.w, 256, sx, wx);
+    axis(r.h, 192, sy, wy);
+    for (int y = 0; y < r.h; y++)
     {
-        for (int r = 0; r < 2; r++)
+        u32* out = &canvas[(r.y + y) * WUPSTREAM_W + r.x];
+        const u32* a = &src[sy[y] * 256];
+        if (!smooth)
         {
-            const u32* s = &src[(y + r) * 256];
-            u32* d = line[r];
-            for (int x = 0; x < 256; x += 2)
-            {
-                d[0] = s[x]; d[1] = mix(s[x], s[x + 1]); d[2] = s[x + 1];
-                d += 3;
-            }
+            if (y && sy[y] == sy[y - 1]) { memcpy(out, out - WUPSTREAM_W, r.w * sizeof(u32)); continue; }   // (a row again)
+            for (int x = 0; x < r.w; x++) out[x] = a[sx[x]];
+            continue;
         }
-        u32* out = &canvas[(oy + (y / 2) * 3) * WUPSTREAM_W + ox];
-        memcpy(out, line[0], sizeof line[0]);
-        for (int x = 0; x < 384; x++)
-            out[WUPSTREAM_W + x] = mix(line[0][x], line[1][x]);
-        memcpy(out + 2 * WUPSTREAM_W, line[1], sizeof line[1]);
+        const u32* b = &src[std::min(sy[y] + 1, 191) * 256];
+        for (int x = 0; x < r.w; x++)
+        {
+            int i = sx[x], j = std::min(i + 1, 255);
+            out[x] = lerp(lerp(a[i], a[j], wx[x]), lerp(b[i], b[j], wx[x]), wy[y]);
+        }
     }
 }
 }
@@ -210,22 +190,11 @@ bool WupPad::touch(u16& x, u16& y) const
 
 void WupPad::compose(std::vector<u32>& canvas, const u32* top, const u32* bottom, int lay)
 {
-    if (lay == Layout_Both)
-    {
-        Place b = bottomPlace(lay);
-        put1_5x(canvas.data(), top, b.x - 384, b.y);
-        put1_5x(canvas.data(), bottom, b.x, b.y);
-    }
-    else if (lay == Layout_Fill)
-    {
-        Place b = bottomPlace(lay);
-        put2_5x(canvas.data(), bottom, b.x, b.y);
-    }
-    else
-    {
-        Place b = bottomPlace(lay);
-        put2x(canvas.data(), bottom, b.x, b.y);
-    }
+    Rect t, b;
+    placeScreens(lay, integer, t, b);
+    bool smooth = filter && !integer;           // (whole multiples: every pixel exactly its own)
+    if (lay == Layout_Horizontal) scaleScreen(canvas.data(), top, t, smooth);
+    scaleScreen(canvas.data(), bottom, b, smooth);
 }
 
 void WupPad::run()
@@ -240,7 +209,7 @@ void WupPad::run()
         wupstream* pad = wupstream_open_app(nullptr, 1000, "MLDS");
         if (!pad) continue;
 
-        int shownLayout = layout;
+        int shownLayout = -1;
         std::fill(canvas.begin(), canvas.end(), 0xFF000000u);
         {
             std::lock_guard<std::mutex> lock(audioLock);
@@ -258,10 +227,12 @@ void WupPad::run()
             if (wupstream_input(pad, &in) != 0) break;          // the GamePad has gone (or left the app)
 
             int lay = layout;
+            Rect topAt, bottomAt;
+            placeScreens(lay, integer, topAt, bottomAt);
             keys = dsKeys(in);
             home = (in.buttons & WUPSTREAM_HOME) != 0;
             u16 tx, ty;
-            stylus = dsTouch(in, lay, tx, ty) ? (0x80000000u | (u32)ty << 16 | tx) : 0;
+            stylus = dsTouch(in, bottomAt, tx, ty) ? (0x80000000u | (u32)ty << 16 | tx) : 0;
 
             if (rumbleOn != rumbling) { rumbling = rumbleOn; wupstream_rumble(pad, rumbling); }
 
@@ -295,7 +266,8 @@ void WupPad::run()
                 fresh = false;
             }
 
-            if (lay != shownLayout) { std::fill(canvas.begin(), canvas.end(), 0xFF000000u); shownLayout = lay; }
+            int look = lay | (integer ? 2 : 0) | (filter ? 4 : 0);   // (a new look: the old one's edges cleared)
+            if (look != shownLayout) { std::fill(canvas.begin(), canvas.end(), 0xFF000000u); shownLayout = look; }
             compose(canvas, &screens[0], &screens[256 * 192], lay);
             if (wupstream_frame(pad, canvas.data(), WUPSTREAM_W * 4, WUPSTREAM_BGRA) != 0) break;
         }

@@ -16,93 +16,70 @@
     with melonDS. If not, see http://www.gnu.org/licenses/.
 */
 
-#include <QCheckBox>
-#include <QComboBox>
-#include <QDialogButtonBox>
-#include <QFormLayout>
-#include <QLabel>
 #include <QTimer>
-#include <QVBoxLayout>
 
 #include "WupPadSettingsDialog.h"
+#include "ui_WupPadSettingsDialog.h"
 #include "EmuInstance.h"
 #include "Config.h"
 
-WupPadSettingsDialog* WupPadSettingsDialog::current = nullptr;
-
-WupPadSettingsDialog* WupPadSettingsDialog::openDlg(QWidget* parent, EmuInstance* inst)
-{
-    if (current)
-    {
-        current->activateWindow();
-        return current;
-    }
-    current = new WupPadSettingsDialog(parent, inst);
-    current->open();
-    return current;
-}
+WupPadSettingsDialog* WupPadSettingsDialog::currentDlg = nullptr;
 
 WupPadSettingsDialog::WupPadSettingsDialog(QWidget* parent, EmuInstance* inst)
-    : QDialog(parent), emuInstance(inst)
+    : QDialog(parent), ui(new Ui::WupPadSettingsDialog), emuInstance(inst)
 {
+    ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowTitle("GamePad settings - melonDS");
-    connect(this, &QDialog::finished, this, [] { current = nullptr; });
 
     auto& cfg = emuInstance->getGlobalConfig();
 
-    state = new QLabel(this);
-    state->setWordWrap(true);
+    // (as melonDS's own Screen layout menu names them)
+    ui->cbScreenLayout->addItem("Bottom only");
+    ui->cbScreenLayout->addItem("Horizontal");
+    int layout = cfg.GetInt("WupPad.Layout");
+    ui->cbScreenLayout->setCurrentIndex(layout == 1 ? 1 : 0);
 
-    sound = new QCheckBox("Play the sound on the GamePad", this);
-    sound->setChecked(cfg.GetBool("WupPad.Sound"));
-    mic = new QCheckBox("Use the GamePad's microphone", this);
-    mic->setChecked(cfg.GetBool("WupPad.Mic"));
-    layout = new QComboBox(this);
-    layout->addItem("The bottom screen");
-    layout->addItem("Both screens, side by side");
-    layout->addItem("The bottom screen, filling the GamePad");
-    int lay = cfg.GetInt("WupPad.Layout");
-    layout->setCurrentIndex(lay >= 0 && lay <= 2 ? lay : 0);
-
-    auto* form = new QFormLayout();
-    form->addRow("Show:", layout);
-    form->addRow(sound);
-    form->addRow(mic);
-
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    connect(buttons, &QDialogButtonBox::accepted, this, &WupPadSettingsDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-
-    auto* help = new QLabel("Open melonDS on a Wii U GamePad running wup-homebrew, on the same network as this "
-                            "computer. It connects by itself, and becomes the DS's touch screen.", this);
-    help->setWordWrap(true);
-
-    auto* box = new QVBoxLayout(this);
-    box->addWidget(state);
-    box->addLayout(form);
-    box->addWidget(help);
-    box->addWidget(buttons);
+    ui->cbIntegerScaling->setChecked(cfg.GetBool("WupPad.IntegerScaling"));
+    ui->cbScreenFiltering->setChecked(cfg.GetBool("WupPad.Filter"));
+    ui->cbScreenFiltering->setEnabled(!ui->cbIntegerScaling->isChecked());
+    ui->cbSound->setChecked(cfg.GetBool("WupPad.Sound"));
+    ui->cbMic->setChecked(cfg.GetBool("WupPad.Mic"));
 
     poll = new QTimer(this);
-    connect(poll, &QTimer::timeout, this, &WupPadSettingsDialog::showState);
+    connect(poll, &QTimer::timeout, this, &WupPadSettingsDialog::showStatus);
     poll->start(500);
-    showState();
+    showStatus();
 }
 
-void WupPadSettingsDialog::showState()
+WupPadSettingsDialog::~WupPadSettingsDialog()
 {
-    bool on = emuInstance->wupConnected();
-    state->setText(on ? "<b>GamePad connected</b>" : "<b>Looking for a GamePad...</b>");
+    delete ui;
 }
 
-void WupPadSettingsDialog::accept()
+void WupPadSettingsDialog::showStatus()
 {
-    auto& cfg = emuInstance->getGlobalConfig();
-    cfg.SetBool("WupPad.Sound", sound->isChecked());
-    cfg.SetBool("WupPad.Mic", mic->isChecked());
-    cfg.SetInt("WupPad.Layout", layout->currentIndex());
-    Config::Save();
-    emuInstance->wupUpdateSettings();
-    QDialog::accept();
+    ui->lblStatus->setText(emuInstance->wupConnected() ? "GamePad: connected" : "GamePad: not connected");
+}
+
+void WupPadSettingsDialog::on_cbIntegerScaling_toggled(bool on)
+{
+    ui->cbScreenFiltering->setEnabled(!on);
+}
+
+void WupPadSettingsDialog::done(int r)
+{
+    if (r == QDialog::Accepted)
+    {
+        auto& cfg = emuInstance->getGlobalConfig();
+        cfg.SetInt("WupPad.Layout", ui->cbScreenLayout->currentIndex());
+        cfg.SetBool("WupPad.IntegerScaling", ui->cbIntegerScaling->isChecked());
+        cfg.SetBool("WupPad.Filter", ui->cbScreenFiltering->isChecked());
+        cfg.SetBool("WupPad.Sound", ui->cbSound->isChecked());
+        cfg.SetBool("WupPad.Mic", ui->cbMic->isChecked());
+        Config::Save();
+        emuInstance->wupUpdateSettings();
+    }
+
+    QDialog::done(r);
+    closeDlg();
 }

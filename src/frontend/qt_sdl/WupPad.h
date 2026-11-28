@@ -38,7 +38,7 @@
 class WupPad
 {
 public:
-    enum Layout { Layout_Bottom = 0, Layout_Both = 1, Layout_Fill = 2 };
+    enum Layout { Layout_BottomOnly = 0, Layout_Horizontal = 1 };   // (as melonDS's own Screen layout names them)
 
     WupPad();
     ~WupPad();
@@ -46,7 +46,9 @@ public:
     // settings (GamePad settings: Config "WupPad.*")
     void setSound(bool on) { sound = on; }            // the DS's sound on the GamePad (and not the computer's)
     void setMic(bool on) { micOn = on; }               // the GamePad's microphone as the DS's
-    void setLayout(int l) { layout = l; }
+    void setLayout(int l) { layout = l == Layout_Horizontal ? l : Layout_BottomOnly; }
+    void setIntegerScaling(bool on) { integer = on; }  // whole multiples only (sharp, even pixels)
+    void setFilter(bool on) { filter = on; }           // smooth when scaled by a fraction
 
     void pushFrame(const void* top, const void* bottom);   // the screens: 256 x 192, 32 bits a pixel (B, G, R, x)
     void pushAudio(const melonDS::s16* lr, int frames, int rate);   // the DS's sound as the computer would play it
@@ -69,7 +71,8 @@ private:
     std::thread worker;
     std::atomic<bool> quit {false}, paired {false}, home {false};
     std::atomic<bool> sound {true}, micOn {true}, micWanted {false}, rumbleOn {false};
-    std::atomic<int> layout {Layout_Bottom};
+    std::atomic<int> layout {Layout_BottomOnly};
+    std::atomic<bool> integer {true}, filter {true};
     std::atomic<melonDS::u32> keys {0xFFF};
     std::atomic<melonDS::u32> stylus {0};       // bit 31: touched; x in bits 0-15, y in bits 16-30
     std::function<void(const melonDS::s16*, int)> micSink;

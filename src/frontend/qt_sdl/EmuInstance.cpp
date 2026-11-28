@@ -2284,4 +2284,6 @@ void EmuInstance::wupUpdateSettings()
     wupPad->setSound(globalCfg.GetBool("WupPad.Sound"));
     wupPad->setMic(globalCfg.GetBool("WupPad.Mic"));
     wupPad->setLayout(globalCfg.GetInt("WupPad.Layout"));
+    wupPad->setIntegerScaling(globalCfg.GetBool("WupPad.IntegerScaling"));
+    wupPad->setFilter(globalCfg.GetBool("WupPad.Filter"));
 }

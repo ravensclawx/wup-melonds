@@ -21,32 +21,49 @@
 
 #include <QDialog>
 
-class QCheckBox;
-class QComboBox;
-class QLabel;
-class QTimer;
-class EmuInstance;
+namespace Ui { class WupPadSettingsDialog; }
+class WupPadSettingsDialog;
 
-// Config > GamePad settings: the Wii U GamePad (WupPad.h): the sound and the microphone on it, the screens it
-// shows, and whether one is connected now
+class EmuInstance;
+class QTimer;
+
+// Config > GamePad settings: the Wii U GamePad (WupPad.h): what its screen shows, and the sound and the
+// microphone on it
 class WupPadSettingsDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    static WupPadSettingsDialog* openDlg(QWidget* parent, EmuInstance* inst);
+    explicit WupPadSettingsDialog(QWidget* parent, EmuInstance* inst);
+    ~WupPadSettingsDialog();
+
+    static WupPadSettingsDialog* currentDlg;
+    static WupPadSettingsDialog* openDlg(QWidget* parent, EmuInstance* inst)
+    {
+        if (currentDlg)
+        {
+            currentDlg->activateWindow();
+            return currentDlg;
+        }
+
+        currentDlg = new WupPadSettingsDialog(parent, inst);
+        currentDlg->open();
+        return currentDlg;
+    }
+    static void closeDlg()
+    {
+        currentDlg = nullptr;
+    }
+
+private slots:
+    void done(int r);
+    void on_cbIntegerScaling_toggled(bool on);
 
 private:
-    WupPadSettingsDialog(QWidget* parent, EmuInstance* inst);
-    void showState();
-    void accept() override;
+    void showStatus();
 
-    static WupPadSettingsDialog* current;
+    Ui::WupPadSettingsDialog* ui;
     EmuInstance* emuInstance;
-    QLabel* state;
-    QCheckBox* sound;
-    QCheckBox* mic;
-    QComboBox* layout;
     QTimer* poll;
 };
 
