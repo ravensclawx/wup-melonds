@@ -112,6 +112,9 @@ void WupPad::run()
 
         std::fill(canvas.begin(), canvas.end(), 0xFF000000u);
         paired = true;
+        // a first picture at once (black): the GamePad leaves its waiting screen as soon as it is paired, with or
+        // without a game running
+        if (wupstream_frame(pad, canvas.data(), WUPSTREAM_W * 4, WUPSTREAM_BGRA) != 0) { paired = false; wupstream_close(pad); continue; }
 
         while (!quit)
         {

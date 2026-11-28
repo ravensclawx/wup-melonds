@@ -97,5 +97,7 @@
             <string>Alternate</string>
         </dict>
     </array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>melonDS finds your Wii U GamePad on the local network, to use it as the touch screen.</string>
 </dict>
 </plist>
