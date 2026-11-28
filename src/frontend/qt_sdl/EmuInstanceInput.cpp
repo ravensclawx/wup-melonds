@@ -458,8 +458,6 @@ void EmuInstance::inputProcess()
     }
 
     hotkeyMask = keyHotkeyMask | joyHotkeyMask;
-    if (wupPad && wupPad->homeHeld())
-        hotkeyMask |= (1 << HK_Pause);          // (the GamePad's Home: pause and resume)
     hotkeyPress = hotkeyMask & ~lastHotkeyMask;
     hotkeyRelease = lastHotkeyMask & ~hotkeyMask;
     lastHotkeyMask = hotkeyMask;

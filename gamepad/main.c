@@ -238,7 +238,14 @@ static void light(u32 v) {                                /* (from every hello) 
 
 /* ---- the screen while no computer streams */
 static int net_ok;
+#if __has_include("waiting.h")              /* (an app's own waiting screen: app_draw_waiting) */
+#include "waiting.h"
+#define APP_WAITING 1
+#endif
 static void draw_waiting(void) {
+#ifdef APP_WAITING
+    app_draw_waiting(net_ok); return;
+#endif
     wup_screen();
     gfx_vgrad24(0, 0, GFX_W, GFX_H, C24(24, 44, 96), C24(6, 10, 30));
     if (!net_ok) {
@@ -356,7 +363,8 @@ int main(void) {
             tick(clock_ms());
         }
         unsigned b = wup_buttons(), pressed = b & ~held; held = b;
-        if (!peer_on && (pressed & WUP_B)) break;            /* (while a stream runs, the buttons are the computer's) */
+        if (pressed & WUP_HOME) break;                       /* (Home: back to the Homebrew Menu, always) */
+        if (!peer_on && (pressed & WUP_B)) break;            /* (while a stream runs, the other buttons are the computer's) */
         (void)now;
     }
     if (peer_on) end_session();
