@@ -254,7 +254,10 @@ void EmuThread::run()
             // process input and hotkeys
             emuInstance->nds->SetKeyMask(emuInstance->inputMask);
 
-            if (emuInstance->isTouching)
+            melonDS::u16 padX, padY;
+            if (emuInstance->wupPad && emuInstance->wupPad->touch(padX, padY))
+                emuInstance->nds->TouchScreen(padX, padY);      // the GamePad's touch screen first
+            else if (emuInstance->isTouching)
                 emuInstance->nds->TouchScreen(emuInstance->touchX, emuInstance->touchY);
             else
                 emuInstance->nds->ReleaseScreen();
@@ -321,6 +324,14 @@ void EmuThread::run()
                 emuInstance->firmwareSave->CheckFlush();
 
             emuInstance->drawScreen();
+
+            if (emuInstance->wupPad && emuInstance->wupPad->connected())
+            {
+                // the bottom screen to the GamePad (the software renderer's: the OpenGL ones keep theirs on the GPU)
+                void* top = nullptr; void* bottom = nullptr;
+                if (emuInstance->nds->GPU.GetFramebuffers(&top, &bottom) && bottom)
+                    emuInstance->wupPad->pushFrame(bottom);
+            }
 
 #ifdef MELONCAP
             MelonCap::Update();

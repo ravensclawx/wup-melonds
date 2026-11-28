@@ -73,6 +73,9 @@ EmuInstance::EmuInstance(int inst) : deleting(false),
 {
     consoleType = globalCfg.GetInt("Emu.ConsoleType");
 
+    if (inst == 0)
+        wupPad = std::make_unique<WupPad>();       // (the GamePad: looked for at once, in its own thread)
+
     ndsSave = nullptr;
     cartType = -1;
     baseROMDir = "";

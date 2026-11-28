@@ -443,7 +443,7 @@ void EmuInstance::inputProcess()
                 joyInputMask &= ~(1 << i);
     }
 
-    inputMask = keyInputMask & joyInputMask;
+    inputMask = keyInputMask & joyInputMask & (wupPad ? wupPad->keyMask() : 0xFFF);
 
     joyHotkeyMask = 0;
     if (joystick)

@@ -10,6 +10,8 @@ set(SOURCES_QT_SDL
     EmuInstance.cpp
     EmuInstanceAudio.cpp
     EmuInstanceInput.cpp
+    WupPad.cpp
+    wupstream/wupstream.c
     EmuThread.cpp
     CheatImportDialog.cpp
     CheatsDialog.cpp
@@ -87,6 +89,7 @@ pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
 pkg_check_modules(LibArchive REQUIRED IMPORTED_TARGET libarchive)
 pkg_check_modules(Zstd REQUIRED IMPORTED_TARGET libzstd)
 pkg_check_modules(Faad REQUIRED IMPORTED_TARGET faad2)
+pkg_check_modules(X264 REQUIRED IMPORTED_TARGET x264)   # (with the GamePad's patch: cmake/overlay-ports/x264)
 
 fix_interface_includes(PkgConfig::SDL2 PkgConfig::LibArchive)
 
@@ -191,7 +194,18 @@ else()
     target_include_directories(melonDS PUBLIC ${Qt5Gui_PRIVATE_INCLUDE_DIRS})
 endif()
 target_link_libraries(melonDS PRIVATE core)
-target_link_libraries(melonDS PRIVATE PkgConfig::SDL2 PkgConfig::LibArchive PkgConfig::Zstd PkgConfig::Faad)
+target_link_libraries(melonDS PRIVATE PkgConfig::SDL2 PkgConfig::LibArchive PkgConfig::Zstd PkgConfig::Faad PkgConfig::X264)
+
+# the Wii U GamePad (WupPad.cpp, wupstream/): sockets and threads
+find_package(Threads REQUIRED)
+target_link_libraries(melonDS PRIVATE Threads::Threads)
+if (WIN32)
+    target_link_libraries(melonDS PRIVATE ws2_32 winmm)
+    if (NOT MINGW)
+        find_package(PThreads4W REQUIRED)
+        target_link_libraries(melonDS PRIVATE PThreads4W::PThreads4W)
+    endif()
+endif()
 target_link_libraries(melonDS PRIVATE ${QT_LINK_LIBS} ${CMAKE_DL_LIBS})
 
 if (WIN32)

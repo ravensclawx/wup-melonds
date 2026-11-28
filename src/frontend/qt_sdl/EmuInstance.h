@@ -22,6 +22,7 @@
 #include <SDL2/SDL.h>
 
 #include "Platform.h"
+#include "WupPad.h"
 #include "main.h"
 #include "NDS.h"
 #include "EmuThread.h"
@@ -264,6 +265,9 @@ private:
     bool deleting;
 
     int instanceID;
+
+    // the Wii U GamePad as the touch screen (the first instance's alone: WupPad.h)
+    std::unique_ptr<WupPad> wupPad;
 
     EmuThread* emuThread;
 
