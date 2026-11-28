@@ -66,6 +66,7 @@ jobs:
           retention-days: 1
           archive: false
       - name: Save vcpkg cache
+        if: always()                # (the dependencies, kept even when melonDS fails to build)
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache

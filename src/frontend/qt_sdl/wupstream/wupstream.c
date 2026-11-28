@@ -12,6 +12,7 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <windows.h>
+#include <mmsystem.h>                              /* (timeBeginPeriod: windows.h leaves it out with WIN32_LEAN_AND_MEAN) */
 typedef int socklen_t;
 static double now(void) { LARGE_INTEGER f, c; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c); return (double)c.QuadPart / f.QuadPart; }
 static void nap(void) { Sleep(1); }
