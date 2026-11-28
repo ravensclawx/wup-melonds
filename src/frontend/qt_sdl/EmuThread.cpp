@@ -156,6 +156,8 @@ void EmuThread::run()
             MPInterface::Get().Process();
 
         emuInstance->inputProcess();
+        if (emuInstance->wupPad)
+            emuInstance->wupPad->setGameActive(emuIsActive());   // (no game: the GamePad shows melonDS's splash)
 
         if (emuInstance->hotkeyPressed(HK_FrameLimitToggle)) emit windowLimitFPSChange();
 

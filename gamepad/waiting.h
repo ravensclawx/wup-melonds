@@ -67,13 +67,15 @@ static void mds_text(px_t *scr, int cx, int y, const char *s, int scale, int *in
 static void app_draw_waiting(int wifi) {
     px_t *scr = wup_screen();
     gfx_fill(0, 0, GFX_W, GFX_H, RGB(0, 0, 0));
-    int lx = (GFX_W - MELON_LOGO_SIZE) / 2, ly = (GFX_H - MELON_LOGO_SIZE) / 2;
+    /* the logo and the two lines under it, centred together (melonDS-wup's splash on the GamePad is laid out the same:
+       WupPad.cpp) */
+    const int gap = 28, line = 14 * 2;
+    int top = (GFX_H - (MELON_LOGO_SIZE + gap + 2 * line + 4)) / 2, lx = (GFX_W - MELON_LOGO_SIZE) / 2;
     for (int y = 0; y < MELON_LOGO_SIZE; y++)
-        memcpy(&scr[(ly + y) * GFX_W + lx], &melon_logo[y * MELON_LOGO_SIZE], MELON_LOGO_SIZE * sizeof(px_t));
+        memcpy(&scr[(top + y) * GFX_W + lx], &melon_logo[y * MELON_LOGO_SIZE], MELON_LOGO_SIZE * sizeof(px_t));
     int inc = (int)(CLOCK / 1000u % 600u);             /* (melonDS starts its rainbow at the time: each start differs) */
     const char *a = wifi ? "Start melonDS on your computer" : "Connect to Wi-Fi in the Homebrew Menu";
-    int top = ly / 2 - 30;
-    mds_text(scr, GFX_W / 2, top, a, 2, &inc);
-    mds_text(scr, GFX_W / 2, top + 32, "to get started", 2, &inc);
+    mds_text(scr, GFX_W / 2, top + MELON_LOGO_SIZE + gap, a, 2, &inc);
+    mds_text(scr, GFX_W / 2, top + MELON_LOGO_SIZE + gap + line + 4, "to get started", 2, &inc);
     gfx_present_all();
 }
