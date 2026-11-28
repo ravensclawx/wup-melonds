@@ -292,8 +292,9 @@ void WupPad::run()
 
     while (!quit)
     {
-        // the melonDS app on a GamePad on this network, announcing itself ("MLDS"): looked for a second at a time
-        wupstream* pad = wupstream_open_app(nullptr, 1000, "MLDS");
+        // the melonDS app on a GamePad on this network, announcing itself ("MLDS"): looked for two seconds at a time (it announces itself once a second, and pairing
+        // takes ~0.4 s more: with one second, attempts often ran out mid-pairing)
+        wupstream* pad = wupstream_open_app(nullptr, 2000, "MLDS");
         if (!pad) continue;
 
         int shownLayout = -1;
