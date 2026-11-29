@@ -1,6 +1,6 @@
 # wup-melonds
 
-**melonDS with the Wii U GamePad as the DS's touch screen.** Touching is good. Again.
+**melonDS with the Wii U GamePad as the DS's touch screen.**
 
 The DS's bottom screen goes to a Wii U GamePad running [wup-homebrew](https://github.com/ravensclawx/wup-homebrew),
 over Wi-Fi: touch it with your finger or the stylus, play with its buttons, hear the sound on its speakers and talk
