@@ -1,6 +1,6 @@
 **melonDS with the Wii U GamePad as the DS's touch screen.**
 
-**New:** connects to **Stream**, built into the Homebrew Menu. There is no melonDS app to install on the GamePad any more; delete the old one.
+**New:** connects when a game starts, and the GamePad goes back to **Stream** when the game ends. If you still have the old melonDS app on the GamePad, delete it.
 
 1. On the GamePad, with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.8 or later: press **-** for **Stream**.
 2. On your computer, on the same network: download melonDS below and open it. If Windows asks about networks, choose **Allow**.
