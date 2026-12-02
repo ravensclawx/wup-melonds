@@ -42,6 +42,8 @@ static inline void __cpuid(int info[4], int function_id)
 
 #ifdef _MSC_VER
 
+#include <intrin.h>   // (__cpuid, _xgetbv: older Visual Studio's headers don't bring it in)
+
 static u64 xgetbv(u32 index)
 {
   return _xgetbv(index);
