@@ -8,7 +8,7 @@
 
 | System | File |
 |---|---|
-| Windows | `melonDS-1.1-GamePad-Windows-x86_64.zip`: unzip and run `melonDS.exe |
+| Windows | `melonDS-1.1-GamePad-Windows-x86_64.zip`: unzip and run `melonDS.exe` |
 | Linux | `melonDS-1.1-GamePad-Linux-x86_64.AppImage`: make it executable and run it |
 
 Config › **GamePad settings**: the sound and the microphone on the GamePad, the bottom screen alone or both screens.
