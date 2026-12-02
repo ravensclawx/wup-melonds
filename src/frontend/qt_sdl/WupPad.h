@@ -60,7 +60,7 @@ public:
     void setMicSink(std::function<void(const melonDS::s16*, int)> f) { micSink = std::move(f); }   // 48 kHz mono
     bool micHere() const { return paired && micOn; }
     void rumble(bool on) { rumbleOn = on; }
-    void setGameActive(bool on) { gameActive = on; }   // a game runs (or is paused): else melonDS's splash
+    void setGameActive(bool on) { gameActive = on; }   // a game runs (or is paused): connected only then
 
     melonDS::u32 keyMask() const;               // the DS's keys as the GamePad holds them: a bit clear for each held
     bool touch(melonDS::u16& x, melonDS::u16& y) const;   // the stylus, in the DS's bottom screen: false if not touched
@@ -70,7 +70,6 @@ public:
 private:
     void run();
     void compose(std::vector<melonDS::u32>& canvas, const melonDS::u32* top, const melonDS::u32* bottom, int lay);
-    void splash(std::vector<melonDS::u32>& canvas);
 
     std::thread worker;
     std::atomic<bool> quit {false}, paired {false}, home {false};

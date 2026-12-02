@@ -20,8 +20,6 @@
 #include <cmath>
 #include <cstring>
 
-#include <QImage>
-
 #include "WupPad.h"
 #include "wupstream/wupstream.h"
 
@@ -125,91 +123,6 @@ void scaleScreen(u32* canvas, const u32* src, const Rect& r, bool smooth)
 }
 }
 
-extern unsigned short font[];                   // melonDS's pixel font (font.h, Screen.cpp's)
-
-namespace
-{
-// melonDS's splash, as its window draws it with no game (Screen.cpp: osdRainbowColor, osdRenderItem): its pixel font,
-// a rainbow from glyph to glyph, a dark outline; twice the size on the GamePad, under the melon logo
-u32 rainbow(int inc)
-{
-    if      (inc < 100) return 0xFFFF9B9Bu + ((u32)inc << 8);
-    else if (inc < 200) return 0xFFFFFF9Bu - ((u32)(inc - 100) << 16);
-    else if (inc < 300) return 0xFF9BFF9Bu + (u32)(inc - 200);
-    else if (inc < 400) return 0xFF9BFFFFu - ((u32)(inc - 300) << 8);
-    else if (inc < 500) return 0xFF9B9BFFu + ((u32)(inc - 400) << 16);
-    else                return 0xFFFF9BFFu - (u32)(inc - 500);
-}
-const unsigned short* glyph(char c)
-{
-    unsigned ch = (unsigned char)c;
-    if (ch < 0x10 || ch > 0x7E) ch = 0x7F;
-    return &font[(ch - 0x10) << 4];
-}
-void splashText(u32* canvas, int cx, int y, const char* s, int scale, int& inc)
-{
-    int w = 0;
-    for (const char* p = s; *p; p++) { const unsigned short* g = glyph(*p); w += (*p == ' ' || !g[0]) ? 6 : g[0] + 2; }
-    std::vector<u32> line(14 * w, 0);
-    int x = 0;
-    for (const char* p = s; *p; p++)
-    {
-        const unsigned short* g = glyph(*p);
-        if (*p == ' ' || !g[0]) { x += 6; continue; }
-        x++;
-        u32 col = rainbow(inc); inc = (inc + 30) % 600;
-        for (int gy = 0; gy < 12; gy++)
-            for (int gx = 0; gx < g[0]; gx++)
-                if (g[4 + gy] >> gx & 1) line[(1 + gy) * w + x + gx] = col;
-        x += g[0] + 1;
-    }
-    for (int ly = 0; ly < 14; ly++)
-        for (int lx = 0; lx < w; lx++)
-        {
-            u32 c = line[ly * w + lx];
-            if (!c)
-            {
-                for (int dy = -1; dy <= 1 && !c; dy++)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        int yy = ly + dy, xx = lx + dx;
-                        if (yy >= 0 && yy < 14 && xx >= 0 && xx < w && line[yy * w + xx]) { c = 0xFF000000u; break; }
-                    }
-                if (!c) continue;
-            }
-            int ox = cx - w * scale / 2 + lx * scale, oy = y + ly * scale;
-            for (int sy = 0; sy < scale; sy++)
-                for (int sx = 0; sx < scale; sx++)
-                    if (ox + sx >= 0 && ox + sx < WUPSTREAM_W && oy + sy >= 0 && oy + sy < WUPSTREAM_H)
-                        canvas[(oy + sy) * WUPSTREAM_W + ox + sx] = c;
-        }
-}
-}
-
-void WupPad::splash(std::vector<u32>& canvas)
-{
-    // the logo and the two lines under it, centred together
-    const int logoSize = 192, gap = 28, lineH = 14 * 2;
-    int top = (WUPSTREAM_H - (logoSize + gap + 2 * lineH + 4)) / 2;
-    std::fill(canvas.begin(), canvas.end(), 0xFF000000u);
-    QImage logo = QImage(":/melon-logo").scaled(logoSize, logoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation)
-                      .convertToFormat(QImage::Format_ARGB32);
-    int lx = (WUPSTREAM_W - logo.width()) / 2;
-    for (int y = 0; y < logo.height(); y++)
-    {
-        const u32* row = (const u32*)logo.constScanLine(y);
-        for (int x = 0; x < logo.width(); x++)
-        {
-            u32 p = row[x], a = p >> 24;                   // (over black)
-            u32 r = ((p >> 16) & 255) * a / 255, g = ((p >> 8) & 255) * a / 255, b = (p & 255) * a / 255;
-            canvas[(top + y) * WUPSTREAM_W + lx + x] = 0xFF000000u | r << 16 | g << 8 | b;
-        }
-    }
-    int inc = (int)(std::chrono::steady_clock::now().time_since_epoch().count() / 1000000 % 600);
-    splashText(canvas.data(), WUPSTREAM_W / 2, top + logoSize + gap, "File->Open ROM...", 2, inc);
-    splashText(canvas.data(), WUPSTREAM_W / 2, top + logoSize + gap + lineH + 4, "to get started", 2, inc);
-}
-
 WupPad::WupPad()
 {
     worker = std::thread([this] { run(); });
@@ -292,6 +205,8 @@ void WupPad::run()
 
     while (!quit)
     {
+        // only while a game runs (or is paused): without one the GamePad stays on its Stream screen
+        if (!gameActive) { std::this_thread::sleep_for(std::chrono::milliseconds(100)); continue; }
         // Stream on a GamePad on this network, announcing itself: looked for two seconds at a time (it announces itself once a second, and pairing
         // takes ~0.4 s more: with one second, attempts often ran out mid-pairing)
         wupstream* pad = wupstream_open(nullptr, 2000, "melonDS");
@@ -303,15 +218,16 @@ void WupPad::run()
             std::lock_guard<std::mutex> lock(audioLock);
             audio.clear(); audioPos = 0; audioLast[0] = audioLast[1] = 0;
         }
+        {
+            std::lock_guard<std::mutex> lock(frameLock);
+            fresh = false;                                  // (the last game's)
+        }
         paired = true;
-        // a first picture at once: the GamePad leaves its waiting screen as soon as it is paired (melonDS's splash
-        // while no game runs)
-        bool splashShown = !gameActive;
-        if (splashShown) splash(canvas);
+        // black until the game's first picture
         if (wupstream_frame(pad, canvas.data(), WUPSTREAM_W * 4, WUPSTREAM_BGRA) != 0) { paired = false; wupstream_close(pad); continue; }
 
         bool rumbling = false, listening = false;
-        while (!quit)
+        while (!quit && gameActive)
         {
             wupstream_input_t in;
             if (wupstream_input(pad, &in) != 0) break;          // the GamePad has gone (or left the app)
@@ -346,19 +262,6 @@ void WupPad::run()
                 audio.clear();
             }
             if (!out.empty()) wupstream_audio(pad, out.data(), (int)out.size() / 2);
-
-            // no game: melonDS's splash, drawn once (the GamePad keeps it)
-            if (!gameActive)
-            {
-                if (!splashShown)
-                {
-                    splash(canvas); splashShown = true; shownLayout = -1;
-                    if (wupstream_frame(pad, canvas.data(), WUPSTREAM_W * 4, WUPSTREAM_BGRA) != 0) break;
-                }
-                std::this_thread::sleep_for(std::chrono::milliseconds(8));
-                continue;
-            }
-            if (splashShown) { splashShown = false; shownLayout = -1; }
 
             // the next screens; while there are none (paused, a menu open) the GamePad keeps the last ones
             {

@@ -26,7 +26,7 @@
    <item>
     <widget class="QLabel" name="lblStatus">
      <property name="toolTip">
-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Open melonDS on a Wii U GamePad running wup-homebrew, on the same network as this computer. It connects by itself.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Press - in the Homebrew Menu on a Wii U GamePad for Stream, on the same network as this computer. It connects when a game starts.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="text">
       <string>GamePad: not connected</string>
