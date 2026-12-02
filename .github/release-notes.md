@@ -6,9 +6,8 @@
 
 | System | File |
 |---|---|
-| macOS (Apple silicon and Intel) | `wup-melonds-…-macOS.zip`: unzip, then right-click **melonDS** › **Open** the first time (it is not notarized), and allow it to find devices on your local network |
-| Windows | `wup-melonds-…-Windows-x86_64.zip` (or `arm64`): unzip and run `melonDS.exe` |
-| Linux | `wup-melonds-…-Linux-x86_64.AppImage` (or `aarch64`): make it executable and run it |
+| Windows | `wup-melonds-…-Windows-x86_64.zip`: unzip and run `melonDS.exe` |
+| Linux | `wup-melonds-…-Linux-x86_64.AppImage`: make it executable and run it |
 
 Config › **GamePad settings**: the sound and the microphone on the GamePad, the bottom screen alone or both screens.
 

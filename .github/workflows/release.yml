@@ -1,6 +1,6 @@
 name: Release
 
-# A version tag (v1.1-wup1) builds wup-melonds for macOS, Windows and Linux and publishes them as a release:
+# A version tag (v1.1-wup1) builds wup-melonds for Windows and Linux and publishes them as a release:
 # the files people download.
 on:
   push:
@@ -12,15 +12,13 @@ permissions:
   contents: write
 
 jobs:
-  macos:
-    uses: ./.github/workflows/build-macos.yml
   windows:
     uses: ./.github/workflows/build-windows.yml
   linux:
     uses: ./.github/workflows/build-ubuntu.yml
 
   release:
-    needs: [macos, windows, linux]
+    needs: [windows, linux]
     runs-on: ubuntu-latest
     steps:
       - name: Check out sources
@@ -36,20 +34,13 @@ jobs:
           mkdir -p dist
           find builds -type f | sort
           V="${GITHUB_REF_NAME}"
-          # macOS: the universal app (Apple silicon and Intel)
-          # (the artifact is a folder named macOS-universal.zip holding melonDS.app; artifacts lose the program's x bit)
-          mac=$(find builds -maxdepth 1 -name 'macOS-universal*' | head -1)
-          if [ -n "$mac" ]; then
-            chmod +x "$mac"/melonDS.app/Contents/MacOS/melonDS
-            (cd "$mac" && zip -q -r -y "$GITHUB_WORKSPACE/dist/wup-melonds-${V}-macOS.zip" melonDS.app)
-          fi
           # Windows: one program, zipped
-          for a in x86_64 arm64; do
+          for a in x86_64; do
             exe=$(find builds -path "*melonDS-windows-${a}*" -name 'melonDS.exe' | head -1)
             if [ -n "$exe" ]; then (cd "$(dirname "$exe")" && zip -q "$GITHUB_WORKSPACE/dist/wup-melonds-${V}-Windows-${a}.zip" melonDS.exe); fi
           done
-          # Linux: the AppImages
-          for a in x86_64 aarch64; do
+          # Linux: the AppImage
+          for a in x86_64; do
             img=$(find builds -type f -name "melonDS-${a}.AppImage" | head -1)
             [ -n "$img" ] && cp "$img" "dist/wup-melonds-${V}-Linux-${a}.AppImage"
           done

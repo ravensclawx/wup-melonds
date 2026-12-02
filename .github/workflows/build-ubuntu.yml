@@ -24,8 +24,6 @@ jobs:
         arch:
           - runner: ubuntu-22.04
             name: x86_64
-          - runner: ubuntu-22.04-arm
-            name: aarch64
 
     name: ${{ matrix.arch.name }}
     runs-on: ${{ matrix.arch.runner }}
