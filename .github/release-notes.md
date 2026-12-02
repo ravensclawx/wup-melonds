@@ -1,6 +1,6 @@
 **melonDS with the Wii U GamePad as the DS's touch screen.**
 
-1. On the GamePad (with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.1 or later): get **melonDS** from the Homebrew Menu's App Store (+) and open it.
+1. On the GamePad (with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.1 or later): get **WUP Stream** from the Homebrew Menu's App Store (+) and open it.
 2. On your computer, on the same network: download wup-melonds below for your system and open it.
 3. Load a DS game. The bottom screen appears on the GamePad: touch it, play with its buttons, hear the sound and talk into its microphone.
 

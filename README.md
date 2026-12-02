@@ -7,14 +7,13 @@ over Wi-Fi: touch it with your finger or the stylus, play with its buttons, hear
 into its microphone. Home goes back to the Homebrew Menu. No Wii U needed.
 
 - **Download:** [Releases](https://github.com/ravensclawx/wup-melonds/releases): Windows, Linux.
-- **On the GamePad:** get **melonDS** from the Homebrew Menu's App Store (+) and open it. The two find each other on
+- **On the GamePad:** get **WUP Stream** from the Homebrew Menu's App Store (+) and open it. The two find each other on
   the network by themselves, and pair only with each other.
 - **Settings:** Config › GamePad settings: the sound and the microphone on the GamePad, the bottom screen alone
   (twice its size) or both screens side by side.
 
 How it is made: `src/frontend/qt_sdl/WupPad.cpp` (the GamePad's side of melonDS), `src/frontend/qt_sdl/wupstream`
-(the stream: H.264 for the GamePad's decoder with x264, from `cmake/overlay-ports/x264`), `gamepad/` (the GamePad
-app). This is a fork of melonDS, not made by the melonDS team: bugs with the GamePad belong here.
+(the stream: H.264 for the GamePad's decoder with x264, from `cmake/overlay-ports/x264`). This is a fork of melonDS, not made by the melonDS team: bugs with the GamePad belong here.
 
 The software renderer only, for now (the OpenGL ones keep the screens on the GPU).
 

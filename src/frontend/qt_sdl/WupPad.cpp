@@ -188,7 +188,7 @@ void splashText(u32* canvas, int cx, int y, const char* s, int scale, int& inc)
 
 void WupPad::splash(std::vector<u32>& canvas)
 {
-    // the logo and the two lines under it, centred together (the GamePad app's waiting screen is laid out the same)
+    // the logo and the two lines under it, centred together
     const int logoSize = 192, gap = 28, lineH = 14 * 2;
     int top = (WUPSTREAM_H - (logoSize + gap + 2 * lineH + 4)) / 2;
     std::fill(canvas.begin(), canvas.end(), 0xFF000000u);
@@ -292,9 +292,9 @@ void WupPad::run()
 
     while (!quit)
     {
-        // the melonDS app on a GamePad on this network, announcing itself ("MLDS"): looked for two seconds at a time (it announces itself once a second, and pairing
+        // WUP Stream on a GamePad on this network, announcing itself: looked for two seconds at a time (it announces itself once a second, and pairing
         // takes ~0.4 s more: with one second, attempts often ran out mid-pairing)
-        wupstream* pad = wupstream_open_app(nullptr, 2000, "MLDS");
+        wupstream* pad = wupstream_open(nullptr, 2000, "melonDS");
         if (!pad) continue;
 
         int shownLayout = -1;
