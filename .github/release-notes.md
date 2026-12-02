@@ -13,4 +13,4 @@
 
 Config › **GamePad settings**: the sound and the microphone on the GamePad, the bottom screen alone or both screens.
 
-Based on melonDS (GPL-3.0). wup-melonds is not made by the melonDS team; bugs with the GamePad belong here, not with them.
+Based on melonDS (GPL-3.0). melonds-gamepad is not made by the melonDS team; bugs with the GamePad belong here, not with them.
