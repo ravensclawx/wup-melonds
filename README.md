@@ -7,7 +7,7 @@ over Wi-Fi: touch it with your finger or the stylus, play with its buttons, hear
 into its microphone. Home goes back to the Homebrew Menu. No Wii U needed.
 
 - **Download:** [Releases](https://github.com/ravensclawx/wup-melonds/releases): Windows, Linux.
-- **On the GamePad:** get **WUP Stream** from the Homebrew Menu's App Store (+) and open it. The two find each other on
+- **On the GamePad:** press **-** in the Homebrew Menu (2.8 or later) for **Stream**. The two find each other on
   the network by themselves, and pair only with each other.
 - **Settings:** Config › GamePad settings: the sound and the microphone on the GamePad, the bottom screen alone
   (twice its size) or both screens side by side.

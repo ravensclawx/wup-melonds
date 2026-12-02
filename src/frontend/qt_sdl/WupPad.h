@@ -19,9 +19,9 @@
 #ifndef WUPPAD_H
 #define WUPPAD_H
 
-// The Wii U GamePad as the DS's touch screen, over Wi-Fi: WUP Stream on a GamePad running wup-homebrew
+// The Wii U GamePad as the DS's touch screen, over Wi-Fi: Stream on a GamePad running wup-homebrew
 // (github.com/ravensclawx/wup-homebrew) shows the bottom screen (or both) and plays the sound, and sends back its
-// controls, touches and microphone. (wupstream/: WUP Stream's library, copied by its tools/vendor.py.)
+// controls, touches and microphone. (wupstream/: wup-homebrew's libwupstream, copied by its tools/vendor.py.)
 //
 // A thread of its own looks for the GamePad, and once found streams to it. The emulator's threads hand over what
 // they make (pushFrame, pushAudio) and read the GamePad's controls (keyMask, touch, homeHeld) without waiting.

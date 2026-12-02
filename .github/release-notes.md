@@ -1,13 +1,15 @@
 **melonDS with the Wii U GamePad as the DS's touch screen.**
 
-1. On the GamePad (with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.1 or later): get **WUP Stream** from the Homebrew Menu's App Store (+) and open it.
-2. On your computer, on the same network: download wup-melonds below for your system and open it.
-3. Load a DS game. The bottom screen appears on the GamePad: touch it, play with its buttons, hear the sound and talk into its microphone.
+**New:** connects to **Stream**, built into the Homebrew Menu. There is no melonDS app to install on the GamePad any more; delete the old one.
+
+1. On the GamePad, with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.8 or later: press **-** for **Stream**.
+2. On your computer, on the same network: download melonDS below and open it. If Windows asks about networks, choose **Allow**.
+3. Load a DS game. The bottom screen appears on the GamePad.
 
 | System | File |
 |---|---|
-| Windows | `wup-melonds-…-Windows-x86_64.zip`: unzip and run `melonDS.exe` |
-| Linux | `wup-melonds-…-Linux-x86_64.AppImage`: make it executable and run it |
+| Windows | `melonDS-1.1-GamePad-Windows-x86_64.zip`: unzip and run `melonDS.exe |
+| Linux | `melonDS-1.1-GamePad-Linux-x86_64.AppImage`: make it executable and run it |
 
 Config › **GamePad settings**: the sound and the microphone on the GamePad, the bottom screen alone or both screens.
 

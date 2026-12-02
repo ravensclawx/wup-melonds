@@ -3,10 +3,7 @@ name: Release
 # A version tag (v1.1-wup1) builds wup-melonds for Windows and Linux and publishes them as a release:
 # the files people download.
 on:
-  push:
-    tags:
-      - 'v*'
-      - '*-wup*'   # (1.1-wup2: melonDS 1.1, the second wup-melonds of it)
+  workflow_dispatch:
 
 permissions:
   contents: write

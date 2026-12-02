@@ -292,7 +292,7 @@ void WupPad::run()
 
     while (!quit)
     {
-        // WUP Stream on a GamePad on this network, announcing itself: looked for two seconds at a time (it announces itself once a second, and pairing
+        // Stream on a GamePad on this network, announcing itself: looked for two seconds at a time (it announces itself once a second, and pairing
         // takes ~0.4 s more: with one second, attempts often ran out mid-pairing)
         wupstream* pad = wupstream_open(nullptr, 2000, "melonDS");
         if (!pad) continue;
